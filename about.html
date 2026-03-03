@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --text:#ffffff;
+    --muted:#cfcfcf;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Inter, sans-serif;
+    color:var(--text);
+    overflow:hidden;
+    background-color: #000; 
+}
+
+/* INTRO ANIMATION SCREEN */
+#introScreen {
+    position: fixed;
+    inset: 0;
+    background-color: #000000;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 2s ease-in-out;
+}
+
+#introText {
+    font-family: Cinzel, serif;
+    color: #ffffff;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    font-weight: 300;
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out;
+}
+
+/* VIDEO BACKGROUND */
+#bgVideo {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+    filter: blur(8px) brightness(0.42) saturate(0.9);
+    transform: scale(1.06);
+}
+
+/* DARK CINEMATIC OVERLAY */
+.overlay{
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0.4) 50%, transparent 100%);
+    z-index: 1;
+}
+
+/* BOTTOM TEXT CONTAINER */
+.credits{
+    position: absolute;
+    bottom: 10vh;
+    left: 6vw;
+    max-width: 800px;
+    z-index: 2;
+}
+
+.name{
+    font-family:Cinzel, serif;
+    font-size:clamp(2.5rem,5vw,4rem);
+    letter-spacing:3px;
+    margin-bottom: 5px;
+    min-height: 4.5rem;
+}
+
+.role{
+    font-size:clamp(1rem,2vw,1.2rem);
+    color:var(--muted);
+    letter-spacing:4px;
+    text-transform: uppercase;
+    font-weight: 300;
+    min-height: 2rem;
+}
+
+/* TYPING CURSOR */
+.cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background-color: #fff;
+    margin-left: 8px;
+    vertical-align: text-bottom;
+    animation: blink 0.8s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+.fade-out {
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+}
+
+/* MINIMALIST CINEMATIC HOME BUTTON */
+.controls{
+    position: absolute;
+    top: 40px;
+    right: 50px;
+    z-index: 2;
+    opacity: 0; /* Starts hidden, fades in after intro */
+    transition: opacity 2s ease-in-out;
+}
+
+.btn{
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 5px;
+    cursor: pointer;
+    padding: 10px 5px;
+    position: relative;
+    transition: color 0.4s ease;
+}
+
+.btn::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 1px;
+    background-color: #ffffff;
+    transition: width 0.4s ease;
+}
+
+.btn:hover{
+    color: rgba(255, 255, 255, 1);
+}
+
+.btn:hover::after {
+    width: 80%;
+}
+
+@media (max-width: 768px) {
+            .overlay { padding: 12vh 10%; align-items: flex-start; overflow-y: auto; }
+            .letterbox { height: 7vh; }
+            h2 { margin-bottom: 1rem; }
+            p { font-size: 1rem; line-height: 1.5; }
+        }
+
+        @media (max-height: 500px) {
+            .letterbox { display: none; }
+            .overlay { padding: 5vh 10%; }
+        }
+</style>
+</head>
+<body>
+
+<div id="introScreen">
+    <h2 id="introText">The Team..</h2>
+</div>
+
+<video id="bgVideo" autoplay muted loop playsinline>
+    <source src="WW2 Documentary - Submarines - History Channel - 70s Gamer (360p, h264).mp4" type="video/mp4">
+</video>
+
+<div class="overlay"></div>
+
+<div class="controls" id="navControls">
+    <button class="btn" onclick="location.href='INDEX.HTML'">Home</button>
+</div>
+
+<div class="credits">
+    <h1 id="memberName" class="name"></h1>
+    <div id="memberRole" class="role"></div>
+</div>
+
+<script>
+const members = [
+    {name:'Motaem Tayseer', role:'Designer , Web Development , Researcher'},
+    {name:'Omar Hamza', role:'Info, Revision , Tester'},
+    {name:'Zain EL Deen', role:'Researcher , Tester'},
+    {name:'Yousef Mohammed', role:'Revision'}
+];
+
+const nameEl = document.getElementById('memberName');
+const roleEl = document.getElementById('memberRole');
+
+// Helper function to simulate typing
+async function typeWriter(element, text, speed) {
+    element.innerHTML = '<span class="text-content"></span><span class="cursor"></span>';
+    const textSpan = element.querySelector('.text-content');
+    const cursor = element.querySelector('.cursor');
+    
+    for (let i = 0; i < text.length; i++) {
+        textSpan.textContent += text.charAt(i);
+        const variance = Math.random() * 30; 
+        await new Promise(r => setTimeout(r, speed + variance));
+    }
+    cursor.style.display = 'none';
+}
+
+// The main loop for the credits
+async function cycleCredits() {
+    let idx = 0;
+    while (true) {
+        nameEl.classList.remove('fade-out');
+        roleEl.classList.remove('fade-out');
+        nameEl.style.opacity = '1';
+        roleEl.style.opacity = '1';
+
+        await typeWriter(nameEl, members[idx].name, 70);
+        await new Promise(r => setTimeout(r, 200));
+        await typeWriter(roleEl, members[idx].role, 40);
+
+        await new Promise(r => setTimeout(r, 3500));
+
+        nameEl.classList.add('fade-out');
+        roleEl.classList.add('fade-out');
+
+        await new Promise(r => setTimeout(r, 1000));
+
+        nameEl.innerHTML = '';
+        roleEl.innerHTML = '';
+
+        idx = (idx + 1) % members.length;
+    }
+}
+
+// INTRO SEQUENCE LOGIC
+window.addEventListener('load', () => {
+    const introScreen = document.getElementById('introScreen');
+    const introText = document.getElementById('introText');
+    const navControls = document.getElementById('navControls');
+
+    // 1. Fade in the title text
+    setTimeout(() => {
+        introText.style.opacity = '1';
+    }, 500);
+
+    // 2. Fade out the title text
+    setTimeout(() => {
+        introText.style.opacity = '0';
+    }, 3000);
+
+    // 3. Dissolve the black screen to reveal the background
+    setTimeout(() => {
+        introScreen.style.opacity = '0';
+        
+        // Remove the intro screen from the DOM so it doesn't block clicks
+        setTimeout(() => {
+            introScreen.remove();
+        }, 2000);
+    }, 4500);
+
+    // 4. Fade in the UI and start the typewriter credits
+    setTimeout(() => {
+        navControls.style.opacity = '1';
+        cycleCredits();
+    }, 5500);
+});
+</script>
+
+</body>
+</html>

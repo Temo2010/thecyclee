@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>129 Years | The Cycle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,900&family=Inter:wght@300;400&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        @keyframes flicker {
+            0% { opacity: 1; filter: brightness(1.1) saturate(1.05); }
+            10% { opacity: 0.08; filter: brightness(0.2) saturate(0.6); }
+            13% { opacity: 1; filter: brightness(1.05); }
+            20% { opacity: 0.5; filter: brightness(0.6); }
+            55% { opacity: 0.95; filter: brightness(1.02); }
+            100% { opacity: 1; filter: brightness(1); }
+        }
+        .flicker { animation: flicker 1.8s linear infinite; }
+
+        #startBtn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            cursor: pointer;
+            padding: 10px 5px;
+            position: relative;
+            transition: color 0.4s ease;
+        }
+        #startBtn.show {
+            opacity: 1;
+            pointer-events: auto;
+            animation: cinematic-glow 2.5s ease-in-out infinite 1.5s;
+        }
+        #startBtn:hover { color: rgba(255, 255, 255, 1); }
+
+        @keyframes cinematic-glow {
+            0%   { box-shadow: 0 0 0 0 rgba(255,255,255,0.0); transform: translateY(0); }
+            50%  { box-shadow: 0 0 25px 0 rgba(255,255,255,0.08); transform: translateY(-3px); }
+            100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.0); transform: translateY(0); }
+        }
+
+        :root { --bg: #030203; --text: #f2f2f2; --muted: #bfbfbf; }
+
+        html, body { height: 100%; }
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .letterbox { position: fixed; left: 0; right: 0; height: 10vh; background: black; z-index: 1200; pointer-events: none; }
+        .letterbox.top    { top: 0; }
+        .letterbox.bottom { bottom: 0; }
+
+        #intro { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; z-index: 1100; }
+        #year  { font-family: 'Cinzel', serif; font-size: 8vw; color: #eee; letter-spacing: -0.02em; opacity: 0.98; margin: 0; }
+
+        .slide { position: fixed; inset: 0; display: none; opacity: 0; transition: opacity 1.6s cubic-bezier(.2,.8,.2,1); }
+        .slide.active { display: block; opacity: 1; }
+
+        #bgVideo {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            object-fit: cover; z-index: 0; pointer-events: none;
+            filter: blur(8px) brightness(0.42) saturate(0.9);
+            transform: scale(1.06);
+            will-change: filter, transform;
+            background: var(--bg);
+        }
+
+        .bg-image {
+            position: absolute; inset: 0;
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            transform: scale(1.06);
+            transition: transform 12s linear;
+            filter: grayscale(1) contrast(0.9) brightness(0.45);
+        }
+        .slide.active .bg-image { transform: scale(1); }
+
+        .film-grain {
+            position: fixed; inset: 0; z-index: 900; pointer-events: none;
+            background-image: radial-gradient(rgba(0,0,0,0.05) 1px, transparent 1px);
+            background-size: 3px 3px;
+            mix-blend-mode: overlay;
+            opacity: 0.25;
+        }
+        .vignette {
+            position: fixed; inset: 0;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,0.6) 100%);
+            z-index: 950; pointer-events: none;
+        }
+
+        /* Cinematic countdown state */
+        body.cinematic .letterbox { height: 14vh; transition: height 0.9s cubic-bezier(.2,.8,.2,1); }
+        body.cinematic .film-grain { opacity: 0.55; }
+        body.cinematic #bgVideo { transform: scale(1.12); filter: blur(12px) brightness(0.32) saturate(0.9); transition: transform 1s ease, filter 1s ease; }
+        body.cinematic #year { font-size: 12vw; text-shadow: 0 20px 80px rgba(0,0,0,0.8), 0 2px 8px rgba(255,255,255,0.02); transform: translateY(-6px) scale(1.02); transition: transform 0.8s ease, font-size 0.6s ease; }
+        @keyframes cinematic-pulse { 0%{transform:scale(1)} 50%{transform:scale(1.02)} 100%{transform:scale(1)} }
+        body.cinematic #year.flicker { animation: flicker 1.6s linear infinite, cinematic-pulse 1.8s ease-in-out infinite; }
+
+        /* Overlay & content */
+        .overlay {
+            position: relative; z-index: 1000;
+            height: 100vh; display: flex; align-items: center;
+            padding: 0 9%; max-width: 1100px;
+        }
+        .inner { max-width: 720px; }
+
+        .chapter-tag {
+            text-transform: uppercase;
+            letter-spacing: 0.32em;
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-bottom: 18px;
+            display: inline-block;
+        }
+
+        h2 {
+            font-family: 'Bodoni Moda', 'Cinzel', serif;
+            font-weight: 700;
+            font-size: clamp(3rem, 7.5vw, 5.8rem);
+            line-height: 0.9;
+            margin: 0 0 26px 0;
+            text-shadow: 0 8px 30px rgba(0,0,0,0.7);
+        }
+
+        p {
+            color: #d3d3d3;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 18px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+        }
+
+        .btn {
+            background: none; border: none;
+            color: var(--text);
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 20px;
+            padding: 0;
+        }
+        .btn::after {
+            content: ''; display: block;
+            height: 1px; width: 90px;
+            background: rgba(255,255,255,0.14);
+            transition: width .35s;
+        }
+        .btn:hover::after { width: 140px; }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            align-items: center;
+            margin-top: 8px;
+        }
+        .btn-row .btn { margin-top: 0; }
+
+        .parallax { transition: transform 0.2s linear; }
+
+        /* Vocab slides */
+        .vocab-slide {
+            overflow-y: auto;
+        }
+        .vocab-slide .overlay {
+            height: auto;
+            min-height: 100vh;
+            align-items: flex-start;
+            padding-top: calc(10vh + 30px);
+            padding-bottom: calc(10vh + 60px);
+        }
+        .vocab-list {
+            margin: 6px 0 0 0;
+            padding: 0;
+            list-style: none;
+        }
+        .vocab-item { margin-bottom: 16px; }
+        .vocab-term {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.14em;
+            color: rgba(255,255,255,0.88);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 3px;
+        }
+        .vocab-def {
+            color: #c8c8c8;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            font-style: italic;
+            display: block;
+            padding-left: 14px;
+            border-left: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* =============================================
+           CHAPTER SELECTION SCREEN
+        ============================================= */
+        #chapterSelect {
+            position: fixed; inset: 0;
+            z-index: 1080;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            background: rgba(3,2,3,0.88);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        #chapterSelect.visible { opacity: 1; }
+
+        .cs-inner {
+            text-align: center;
+            width: 90%;
+            max-width: 860px;
+            padding: 10vh 0;
+        }
+        .cs-eyebrow {
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.35em;
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin: 0 0 10px 0;
+        }
+        .cs-heading {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+            color: var(--text);
+            margin: 0 0 52px 0;
+            letter-spacing: 0.08em;
+            font-weight: 400;
+        }
+        .cs-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .cs-card {
+            border: 1px solid rgba(255,255,255,0.09);
+            padding: 28px 26px;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            cursor: pointer;
+            transition: border-color 0.35s ease, background 0.35s ease, transform 0.35s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+        .cs-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 2px;
+            background: rgba(255,255,255,0);
+            transition: background 0.35s ease;
+        }
+        .cs-card:hover {
+            border-color: rgba(255,255,255,0.22);
+            background: rgba(255,255,255,0.03);
+            transform: translateY(-4px);
+        }
+        .cs-card:hover::before { background: rgba(255,255,255,0.35); }
+        .cs-card-num {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            color: rgba(255,255,255,0.92);
+            min-width: 44px;
+            line-height: 1;
+        }
+        .cs-card-body { flex: 1; }
+        .cs-card-title {
+            display: block;
+            font-family: 'Bodoni Moda', serif;
+            font-style: italic;
+            font-size: 1.15rem;
+            color: var(--text);
+            margin-bottom: 7px;
+            line-height: 1.2;
+        }
+        .cs-card-sub {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--muted);
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+        .cs-card-arrow {
+            color: rgba(255,255,255,0.2);
+            font-size: 1rem;
+            transition: transform 0.35s ease, color 0.35s ease;
+        }
+        .cs-card:hover .cs-card-arrow {
+            transform: translateX(6px);
+            color: rgba(255,255,255,0.6);
+        }
+
+        /* =============================================
+           CHAPTER LOADING SCREEN
+        ============================================= */
+        #chapterLoader {
+            position: fixed; inset: 0;
+            background: #000;
+            z-index: 1190;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transition: opacity 0.8s ease;
+        }
+        .cl-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #loaderLabel {
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.55em;
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.35);
+            opacity: 0;
+            transform: translateY(18px);
+            margin-bottom: 18px;
+        }
+        .cl-line {
+            height: 1px;
+            width: 0;
+            background: rgba(255,255,255,0.18);
+            margin-bottom: 22px;
+        }
+        #loaderNum {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(6rem, 18vw, 14rem);
+            color: rgba(255,255,255,0.92);
+            line-height: 1;
+            opacity: 0;
+            transform: scale(0.72) translateY(28px);
+            margin-bottom: 22px;
+        }
+        .cl-line-2 {
+            height: 1px;
+            width: 0;
+            background: rgba(255,255,255,0.18);
+            margin-bottom: 26px;
+        }
+        #loaderTitle {
+            font-family: 'Bodoni Moda', serif;
+            font-style: italic;
+            font-size: clamp(1.1rem, 2.8vw, 1.9rem);
+            color: rgba(255,255,255,0.55);
+            opacity: 0;
+            transform: translateY(15px);
+            letter-spacing: 0.04em;
+        }
+
+        /* =============================================
+           CHAPTERS NAV (during reading) — RIGHT side
+        ============================================= */
+        #chaptersNav {
+            position: fixed;
+            top: calc(10vh + 14px);
+            right: 32px;
+            z-index: 1100;
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.32);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            cursor: pointer;
+            padding: 8px 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease, color 0.3s ease;
+        }
+        #chaptersNav.visible { opacity: 1; pointer-events: auto; }
+        #chaptersNav:hover { color: rgba(255,255,255,0.75); }
+
+        /* Touch active state for chapter cards */
+        .cs-card:active {
+            border-color: rgba(255,255,255,0.22);
+            background: rgba(255,255,255,0.04);
+            transform: translateY(-2px);
+        }
+        .btn:active { opacity: 0.7; }
+
+        /* Ensure slide overlays scroll smoothly on iOS */
+        .overlay {
+            -webkit-overflow-scrolling: touch;
+        }
+        .vocab-slide {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ── Tablets & large phones (≤ 768px) ── */
+        @media (max-width: 768px) {
+            .overlay {
+                padding: 12vh 7%;
+                align-items: flex-start;
+                overflow-y: auto;
+                height: 100vh;
+            }
+            .letterbox { height: 7vh; }
+            h2 { font-size: clamp(2rem, 9vw, 3.5rem); margin-bottom: 1rem; line-height: 1; }
+            p  { font-size: 1rem; line-height: 1.5; }
+
+            .cs-cards  { grid-template-columns: 1fr; gap: 12px; }
+            .cs-inner  { width: 92%; padding: 8vh 0; }
+            .cs-heading { margin: 0 0 28px 0; }
+
+            #chaptersNav { right: 16px; font-size: 0.6rem; letter-spacing: 2px; }
+
+            #loaderNum { font-size: clamp(4rem, 22vw, 9rem); }
+
+            .vocab-slide .overlay {
+                padding-top:    calc(7vh + 20px);
+                padding-bottom: calc(7vh + 50px);
+            }
+        }
+
+        /* ── Small phones (≤ 480px) ── */
+        @media (max-width: 480px) {
+            .overlay { padding: 10vh 6%; }
+            h2 { font-size: clamp(1.8rem, 10vw, 2.8rem); }
+            p  { font-size: 0.95rem; }
+
+            .cs-card       { padding: 18px 16px; gap: 14px; }
+            .cs-card-num   { font-size: 1.8rem; min-width: 34px; }
+            .cs-card-title { font-size: 1rem; }
+            .cs-card-sub   { font-size: 0.62rem; letter-spacing: 0.1em; }
+            .cs-heading    { font-size: clamp(1.1rem, 5vw, 1.6rem); margin: 0 0 20px 0; }
+            .cs-eyebrow    { font-size: 0.65rem; letter-spacing: 0.22em; }
+            .cs-inner      { width: 94%; padding: 6vh 0; }
+
+            .btn        { font-size: 0.7rem; letter-spacing: 2.5px; }
+            .btn::after { width: 50px; }
+            .btn-row    { gap: 18px; }
+
+            #chaptersNav { right: 12px; font-size: 0.58rem; letter-spacing: 1.5px; }
+
+            .vocab-term { font-size: 0.75rem; }
+            .vocab-def  { font-size: 0.88rem; }
+            .vocab-item { margin-bottom: 14px; }
+
+            #loaderNum   { font-size: clamp(3.5rem, 22vw, 7rem); }
+            #loaderTitle { font-size: clamp(0.9rem, 5vw, 1.4rem); }
+        }
+
+        /* ── Landscape phones (short height) ── */
+        @media (max-height: 550px) and (orientation: landscape) {
+            .letterbox { height: 5vh; }
+
+            .cs-inner   { padding: 3vh 0; }
+            .cs-heading { margin: 0 0 14px 0; font-size: 1.3rem; }
+            .cs-eyebrow { display: none; }
+            .cs-cards   { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .cs-card    { padding: 14px 16px; }
+
+            .overlay { padding: 6vh 7%; }
+            h2 { font-size: clamp(1.4rem, 5vh, 2.4rem); margin-bottom: 10px; line-height: 1; }
+            p  { font-size: 0.9rem; line-height: 1.35; margin-bottom: 10px; }
+
+            #loaderNum   { font-size: clamp(3rem, 16vh, 7rem); margin-bottom: 14px; }
+            #loaderLabel { margin-bottom: 10px; }
+            .cl-line, .cl-line-2 { margin-bottom: 12px; }
+            #loaderTitle { font-size: 1rem; }
+
+            .vocab-slide .overlay { padding-top: calc(5vh + 10px); padding-bottom: calc(5vh + 20px); }
+        }
+
+        /* ── Very short viewports ── */
+        @media (max-height: 500px) {
+            .letterbox { display: none; }
+            .overlay   { padding: 5vh 10%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="letterbox top"    aria-hidden="true"></div>
+<div class="letterbox bottom" aria-hidden="true"></div>
+
+<!-- INTRO COUNTDOWN -->
+<div id="intro">
+    <div style="text-align:center; display:flex; flex-direction:column; align-items:center;">
+        <h1 id="year">2026</h1>
+        <button id="startBtn" aria-label="Start">Start</button>
+    </div>
+</div>
+
+<!-- CHAPTER SELECTION SCREEN -->
+<div id="chapterSelect">
+    <div class="cs-inner">
+        <p class="cs-eyebrow">129 Years · The Cycle</p>
+        <h2 class="cs-heading">Select a Chapter</h2>
+        <div class="cs-cards">
+
+            <div class="cs-card" onclick="startChapter(1)" role="button" tabindex="0">
+                <span class="cs-card-num">I</span>
+                <div class="cs-card-body">
+                    <span class="cs-card-title">Napoleon &amp; Hitler</span>
+                    <span class="cs-card-sub">1812 — 1941 &nbsp;·&nbsp; 6 Parts</span>
+                </div>
+                <span class="cs-card-arrow">→</span>
+            </div>
+
+            <div class="cs-card" onclick="startChapter(2)" role="button" tabindex="0">
+                <span class="cs-card-num">II</span>
+                <div class="cs-card-body">
+                    <span class="cs-card-title">Other Nations</span>
+                    <span class="cs-card-sub">1708 — 1945 &nbsp;·&nbsp; 6 Parts</span>
+                </div>
+                <span class="cs-card-arrow">→</span>
+            </div>
+
+            <div class="cs-card" onclick="startChapter(3)" role="button" tabindex="0">
+                <span class="cs-card-num">III</span>
+                <div class="cs-card-body">
+                    <span class="cs-card-title">By the Waters of Babylon</span>
+                    <span class="cs-card-sub">Allusion &amp; Plot Diagram &nbsp;·&nbsp; 4 Parts</span>
+                </div>
+                <span class="cs-card-arrow">→</span>
+            </div>
+
+            <div class="cs-card" onclick="startChapter(4)" role="button" tabindex="0">
+                <span class="cs-card-num">IV</span>
+                <div class="cs-card-body">
+                    <span class="cs-card-title">Vocabulary</span>
+                    <span class="cs-card-sub">Key Definitions &nbsp;·&nbsp; 2 Parts</span>
+                </div>
+                <span class="cs-card-arrow">→</span>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- CHAPTER LOADING SCREEN -->
+<div id="chapterLoader">
+    <div class="cl-inner">
+        <span id="loaderLabel">Chapter</span>
+        <div class="cl-line"   id="loaderLine1"></div>
+        <span id="loaderNum">I</span>
+        <div class="cl-line cl-line-2" id="loaderLine2"></div>
+        <span id="loaderTitle">Napoleon &amp; Hitler</span>
+    </div>
+</div>
+
+<!-- CHAPTERS NAV BUTTON -->
+<button id="chaptersNav" onclick="returnToChapters()" aria-label="Return to chapters">Chapters →</button>
+
+<!-- VIDEO BACKGROUND -->
+<video id="bgVideo" poster="assets/hero.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="WW2 Documentary - Submarines - History Channel - 70s Gamer (360p, h264).mp4" type="video/mp4">
+    <img src="assets/hero.jpg" alt="Background" style="width:100%;height:100%;object-fit:cover;" />
+</video>
+
+<div class="film-grain" aria-hidden="true"></div>
+<div class="vignette"    aria-hidden="true"></div>
+
+<!-- ================================================
+     CHAPTER I — NAPOLEON & HITLER
+================================================ -->
+
+<!-- s1: Napoleon 1812 · Part 1 -->
+<section class="slide" id="s1">
+    <div class="bg-image parallax" style="background-image:url('https://images.unsplash.com/photo-1547401053-125633429302?q=80&w=2000&auto=format&fit=crop');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Part I: 1812</span>
+            <h2 class="parallax">The Phantom Empire.</h2>
+            <p>In 1812, the French Emperor launched what he believed would be his greatest triumph — the invasion of Russia. Over 600,000 soldiers marched east in what became the largest military force Europe had ever seen. Confidence was absolute. Victory felt inevitable.</p>
+            <p>But Russia did not fight in the expected way. Instead of decisive battles, retreat followed retreat. Cities were abandoned. Supplies vanished. Even Moscow — the symbolic heart — was left to burn. Napoleon captured a ghost.</p>
+            <button class="btn" onclick="next(1,2)">Continue</button>
+        </div>
+    </div>
+</section>
+
+<!-- s2: Napoleon 1812 · Part 2 -->
+<section class="slide" id="s2">
+    <div class="bg-image parallax" style="background-image:url('https://images.unsplash.com/photo-1547401053-125633429302?q=80&w=2000&auto=format&fit=crop');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Part I: 1812</span>
+            <h2 class="parallax">The Phantom Empire.</h2>
+            <p>Winter arrived like an executioner. Temperatures dropped below −30°C. Horses froze standing. Weapons jammed. Hunger spread faster than bullets. By the time the army retreated, fewer than 100,000 soldiers remained alive.</p>
+            <p>The lesson was clear: geography, climate, and logistics could destroy even the most powerful empire. The land itself had become the weapon.</p>
+            <button class="btn" onclick="next(2,3)">Next Epoch</button>
+        </div>
+    </div>
+</section>
+
+<!-- s3: Hitler 1941 · Part 1 -->
+<section class="slide" id="s3">
+    <div class="bg-image parallax" style="background-image:url('https://images.unsplash.com/photo-1510133769068-6827a1df7041?q=80&w=2000&auto=format&fit=crop');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Part II: 1941</span>
+            <h2 class="parallax">A Bitter Echo.</h2>
+            <p>129 years later, history whispered the same warning — and it was ignored. In 1941, another European leader launched a massive invasion into Russia, believing speed and superiority would guarantee victory.</p>
+            <p>Operation Barbarossa began with stunning success. Millions of troops advanced rapidly across vast territories. Early victories created the illusion that collapse was imminent.</p>
+            <button class="btn" onclick="next(3,4)">Continue</button>
+        </div>
+    </div>
+</section>
+
+<!-- s4: Hitler 1941 · Part 2 -->
+<section class="slide" id="s4">
+    <div class="bg-image parallax" style="background-image:url('https://images.unsplash.com/photo-1510133769068-6827a1df7041?q=80&w=2000&auto=format&fit=crop');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Part II: 1941</span>
+            <h2 class="parallax">A Bitter Echo.</h2>
+            <p>Then the same pattern emerged. Supply lines stretched beyond limits. Terrain slowed progress. Winter returned. Equipment failed in freezing temperatures. Cities became fortresses of attrition.</p>
+            <p>The invasion stalled. The turning point came in brutal urban battles where entire armies were surrounded and destroyed. History had repeated itself almost perfectly, separated by just over a century.</p>
+            <button class="btn" onclick="next(4,5)">The Lesson</button>
+        </div>
+    </div>
+</section>
+
+<!-- s5: Chapter I Conclusion · Part 1 -->
+<section class="slide" id="s5">
+    <div class="bg-image parallax" style="background-image:url('https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=2000&auto=format&fit=crop');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Conclusion</span>
+            <h2 class="parallax">Unlearned Lessons.</h2>
+            <p>Patterns in history are rarely identical, but they often rhyme. Overconfidence, underestimating environment, ignoring logistics, and believing "this time is different" have destroyed countless ambitions.</p>
+            <p>The philosopher George Santayana warned: "Those who cannot remember the past are condemned to repeat it." Yet societies continue to repeat strategic errors — not because information is missing, but because human psychology remains constant.</p>
+            <button class="btn" onclick="next(5,6)">Continue</button>
+        </div>
+    </div>
+</section>
+
+<!-- s6: Chapter I Conclusion · Part 2 -->
+<section class="slide" id="s6">
+    <div class="bg-image parallax" style="background-image:url('https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=2000&auto=format&fit=crop');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Conclusion</span>
+            <h2 class="parallax">Unlearned Lessons.</h2>
+            <p>Technology evolves. Weapons evolve. Borders shift. But pride, fear, ambition, and miscalculation remain unchanged. The cycle continues not through fate, but through human nature.</p>
+            <p>The question is not whether history repeats. The question is whether we recognize the pattern before the next repetition begins.</p>
+            <button class="btn" onclick="nextChapter(2)">Next Chapter</button>
+        </div>
+    </div>
+</section>
+
+<!-- ================================================
+     CHAPTER II — OTHER NATIONS
+================================================ -->
+
+<!-- s7: Sweden 1708 · Part 1 -->
+<section class="slide" id="s7">
+    <div class="bg-image parallax" style="background-image:url('https://images.unsplash.com/photo-1580088408443-b2cec82c2071?crop=entropy&cs=srgb&fm=jpg&q=85');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Part II.I: 1708</span>
+            <h2 class="parallax">The Frozen Throne.</h2>
+            <p>Long before Napoleon, the same catastrophe was written in Swedish blood. In 1708, Charles XII — one of the most gifted military commanders in European history — marched 40,000 soldiers into Russia, certain that speed and brilliance would deliver a swift victory.</p>
+            <p>Russia refused to cooperate. The Tsar's forces retreated, scorched their own earth, and drew the Swedish army deeper into the frozen interior. Supply convoys were ambushed. Food became scarce.</p>
+            <button class="btn" onclick="next(7,8)">Continue</button>
+        </div>
+    </div>
+</section>
+
+<!-- s8: Sweden 1708 · Part 2 -->
+<section class="slide" id="s8">
+    <div class="bg-image parallax" style="background-image:url('https://images.unsplash.com/photo-1580088408443-b2cec82c2071?crop=entropy&cs=srgb&fm=jpg&q=85');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Part II.I: 1708</span>
+            <h2 class="parallax">The Frozen Throne.</h2>
+            <p>Then came the winter of 1708–09, recorded as one of the coldest in European history. At the Battle of Poltava in 1709, what remained of Charles XII's army was destroyed. Sweden's era as a great European power ended in a single frozen campaign.</p>
+            <p>The pattern had been written a century before Napoleon dared to repeat it. The earth itself had become the weapon.</p>
+            <button class="btn" onclick="next(8,9)">Next Epoch</button>
+        </div>
+    </div>
+</section>
+
+<!-- s9: Japan 1941 · Part 1 -->
+<section class="slide" id="s9">
+    <div class="bg-image parallax" style="background-image:url('https://images.pexels.com/photos/1787432/pexels-photo-1787432.jpeg?auto=compress&cs=tinysrgb&w=2000');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Part II.II: 1941</span>
+            <h2 class="parallax">Empire of Embers.</h2>
+            <p>On the other side of the world, Japan built an empire across the Pacific with breathtaking speed. Following Pearl Harbor, Japanese forces seized territories across Southeast Asia and the Pacific Islands. The empire stretched over 8 million square kilometres.</p>
+            <p>But the geometry of that empire concealed its fatal flaw. Supply lines extended more than 5,000 miles across open ocean. Island garrisons could not be reinforced under American air and naval power.</p>
+            <button class="btn" onclick="next(9,10)">Continue</button>
+        </div>
+    </div>
+</section>
+
+<!-- s10: Japan 1941 · Part 2 -->
+<section class="slide" id="s10">
+    <div class="bg-image parallax" style="background-image:url('https://images.pexels.com/photos/1787432/pexels-photo-1787432.jpeg?auto=compress&cs=tinysrgb&w=2000');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Part II.II: 1941</span>
+            <h2 class="parallax">Empire of Embers.</h2>
+            <p>American industrial output — which Japan's leadership had fatally underestimated — produced warships and aircraft faster than Japan could sink them. The empire did not collapse from a single defeat. It was slowly strangled by logistics, distance, and the sheer weight of miscalculation.</p>
+            <p>Overreach had claimed another empire. The Pacific became its graveyard.</p>
+            <button class="btn" onclick="next(10,11)">The Pattern</button>
+        </div>
+    </div>
+</section>
+
+<!-- s11: Chapter II Conclusion · Part 1 -->
+<section class="slide" id="s11">
+    <div class="bg-image parallax" style="background-image:url('https://images.pexels.com/photos/96951/pexels-photo-96951.jpeg?auto=compress&cs=tinysrgb&w=2000');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Conclusion</span>
+            <h2 class="parallax">An Unbroken Thread.</h2>
+            <p>Sweden in 1708. France in 1812. Germany in 1941. Japan in 1941. Four different nations. Four different centuries. Four nearly identical strategic collapses. The details shift — the weapons change, the maps change, the leaders change — but the architecture of failure remains constant.</p>
+            <p>Each believed their military superiority could overcome geography. Each underestimated an enemy's capacity to absorb punishment. Each stretched supply lines past the point of survival.</p>
+            <button class="btn" onclick="next(11,12)">Continue</button>
+        </div>
+    </div>
+</section>
+
+<!-- s12: Chapter II Conclusion · Part 2 -->
+<section class="slide" id="s12">
+    <div class="bg-image parallax" style="background-image:url('https://images.pexels.com/photos/96951/pexels-photo-96951.jpeg?auto=compress&cs=tinysrgb&w=2000');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Conclusion</span>
+            <h2 class="parallax">An Unbroken Thread.</h2>
+            <p>This is not coincidence. This is the human pattern. Ambition blinds. Momentum seduces. The belief that "this time is different" is itself the oldest mistake in history.</p>
+            <p>The thread is unbroken. The question is only who pulls it next.</p>
+            <button class="btn" onclick="nextChapter(3)">Next Chapter</button>
+        </div>
+    </div>
+</section>
+
+<!-- ================================================
+     CHAPTER III — BY THE WATERS OF BABYLON
+================================================ -->
+
+<!-- s13: Allusion · Part 1 — The Ancient Echo -->
+<section class="slide" id="s13">
+    <div class="bg-image parallax" style="background-image:url('https://images.pexels.com/photos/12558470/pexels-photo-12558470.jpeg?auto=compress&cs=tinysrgb&w=2000');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Chapter III · Allusion</span>
+            <h2 class="parallax">The Ancient Echo.</h2>
+            <p>The title "By the Waters of Babylon" is a direct allusion to Psalm 137 from the Hebrew Bible: <em>"By the rivers of Babylon, there we sat down, yea, we wept, when we remembered Zion."</em> The psalm was composed during the Babylonian captivity — when the people of Israel were exiled, their temple destroyed, their civilization in ruin. Benét borrows this grief and maps it onto a future America.</p>
+            <p>The allusion is precise. Like the ancient Israelites mourning the fall of Jerusalem, John mourns — without knowing it — the fall of New York. He sits beside a dead river in a dead city, surrounded by the ruins of a civilization he cannot name. The emotion of exile, of living among the wreckage of something once great, crosses three thousand years unchanged.</p>
+            <button class="btn" onclick="next(13,14)">Continue</button>
+        </div>
+    </div>
+</section>
+
+<!-- s14: Allusion · Part 2 — Gods and Men -->
+<section class="slide" id="s14">
+    <div class="bg-image parallax" style="background-image:url('https://images.pexels.com/photos/12558470/pexels-photo-12558470.jpeg?auto=compress&cs=tinysrgb&w=2000');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Chapter III · Allusion</span>
+            <h2 class="parallax">Gods and Men.</h2>
+            <p>The story is saturated with allusions to <em>hubris</em> — the Greek concept of overreaching pride that invites destruction. The "gods" of New York — their towering buildings, their light without fire, their ability to fly — mirror the ambition of the builders of the Tower of Babel, who sought to reach heaven and were struck down. In every great civilization that falls, Benét implies, there is this same pattern: reach too far, and be destroyed.</p>
+            <p>Even the geography alludes. "Ou-dis-sun" is the Hudson River. "ASHING" is George Washington. "UBTREAS" is the Sub-Treasury Building. John walks through a landscape that is our world, made strange by destruction. These allusions to New York are a quiet indictment: this is not mythology. This is a warning. What happened to Babylon can happen to us. It already did.</p>
+            <button class="btn" onclick="next(14,15)">Plot Diagram</button>
+        </div>
+    </div>
+</section>
+
+<!-- s15: Plot Diagram · Part 1 — The Journey -->
+<section class="slide" id="s15">
+    <div class="bg-image parallax" style="background-image:url('https://images.pexels.com/photos/16012171/pexels-photo-16012171.jpeg?auto=compress&cs=tinysrgb&w=2000');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Chapter III · Plot Diagram</span>
+            <h2 class="parallax">The Forbidden Road.</h2>
+            <p><strong style="color:rgba(255,255,255,0.7);letter-spacing:0.08em;font-size:0.8rem;text-transform:uppercase;">Exposition</strong> — John is the son of a priest in a future tribal society rebuilding after a catastrophic war. The Dead Places — ruins of the old world — are forbidden and taboo. John has always felt drawn to knowledge. As he completes his initiation, his visions guide him east, toward the Place of the Gods: the forbidden city across the great river.</p>
+            <p><strong style="color:rgba(255,255,255,0.7);letter-spacing:0.08em;font-size:0.8rem;text-transform:uppercase;">Rising Action</strong> — John crosses the Ou-dis-sun River into the dead city of the gods. He explores skyscrapers, finds preserved rooms, reads the strange writing of the ancients. He eats and sleeps in a dead god's dwelling, high above the city. In a vision, he witnesses the destruction — fire and thunder from the sky, the gods dying in the streets.</p>
+            <button class="btn" onclick="next(15,16)">Continue</button>
+        </div>
+    </div>
+</section>
+
+<!-- s16: Plot Diagram · Part 2 — The Truth -->
+<section class="slide" id="s16">
+    <div class="bg-image parallax" style="background-image:url('https://images.pexels.com/photos/16012171/pexels-photo-16012171.jpeg?auto=compress&cs=tinysrgb&w=2000');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Chapter III · Plot Diagram</span>
+            <h2 class="parallax">The Truth Unveiled.</h2>
+            <p><strong style="color:rgba(255,255,255,0.7);letter-spacing:0.08em;font-size:0.8rem;text-transform:uppercase;">Climax</strong> — John looks upon the face of a dead god and sees a man. Not a spirit. Not a demon. A man like himself. The gods were men. The revelation is quiet and devastating. All the mythology of his people — the sacred fear, the taboos, the divine power of the Dead Places — collapses in a single moment of recognition.</p>
+            <p><strong style="color:rgba(255,255,255,0.7);letter-spacing:0.08em;font-size:0.8rem;text-transform:uppercase;">Resolution &amp; Summary</strong> — John returns to his people with forbidden knowledge: the gods were men who destroyed themselves with their own power. His father accepts this truth. John vows that they will build again — but wisely, not with pride. The story's message binds the entire project: civilization repeats its errors not because the truth is hidden, but because each generation believes it is different. The cycle — 129 years or 3,000 — is never truly broken.</p>
+            <button class="btn" onclick="nextChapter(4)">Next Chapter</button>
+        </div>
+    </div>
+</section>
+
+<!-- ================================================
+     CHAPTER IV — VOCABULARY & DEFINITIONS
+================================================ -->
+
+<!-- s17: Vocabulary · Part 1 -->
+<section class="slide vocab-slide" id="s17">
+    <div class="bg-image" style="background-image:url('https://images.pexels.com/photos/35400739/pexels-photo-35400739.jpeg?auto=compress&cs=tinysrgb&w=2000');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Chapter IV · Vocabulary</span>
+            <h2>Key Definitions.</h2>
+            <ul class="vocab-list">
+                <li class="vocab-item">
+                    <span class="vocab-term">Hubris</span>
+                    <span class="vocab-def">Excessive pride or arrogance that leads to downfall; a recurring cause of civilizational collapse throughout this project.</span>
+                </li>
+                <li class="vocab-item">
+                    <span class="vocab-term">Allusion</span>
+                    <span class="vocab-def">An indirect reference to another work, person, event, or place; used in "By the Waters of Babylon" to connect the story to biblical and historical events.</span>
+                </li>
+                <li class="vocab-item">
+                    <span class="vocab-term">Taboo</span>
+                    <span class="vocab-def">A social or religious prohibition; in "By the Waters of Babylon," entering the Place of the Gods is considered taboo.</span>
+                </li>
+                <li class="vocab-item">
+                    <span class="vocab-term">Desolate</span>
+                    <span class="vocab-def">Deserted, bleak, and empty; used to describe both the Russian interior in winter and the ruins of the dead city in the story.</span>
+                </li>
+            
+                <li class="vocab-item">
+                    <span class="vocab-term">Miscalculation</span>
+                    <span class="vocab-def">A critical error in judgment or planning; the fatal mistake shared by every empire that collapsed in this project.</span>
+                </li>
+                <li class="vocab-item">
+                    <span class="vocab-term">Foreshadowing</span>
+                    <span class="vocab-def">A narrative technique that hints at events yet to come; Benét uses the title itself as foreshadowing of civilization's fall.</span>
+                </li>
+               
+            </ul>
+            <button class="btn" onclick="next(17,18)" style="margin-top:28px;">Continue</button>
+        </div>
+    </div>
+</section>
+
+<!-- s18: Vocabulary · Part 2 -->
+<section class="slide vocab-slide" id="s18">
+    <div class="bg-image" style="background-image:url('https://images.pexels.com/photos/35400739/pexels-photo-35400739.jpeg?auto=compress&cs=tinysrgb&w=2000');"></div>
+    <div class="overlay">
+        <div class="inner">
+            <span class="chapter-tag">Chapter IV · Vocabulary</span>
+            <h2>Key Definitions.</h2>
+            <ul class="vocab-list">
+                <li class="vocab-item">
+                    <span class="vocab-term">Purification</span>
+                    <span class="vocab-def">A ritual or process of spiritual cleansing; John undergoes purification rites before undertaking his sacred journey east.</span>
+                </li>
+                <li class="vocab-item">
+                    <span class="vocab-term">Sacrilege</span>
+                    <span class="vocab-def">The violation of something considered sacred or holy; entering the Place of the Gods is regarded as sacrilege in John's society.</span>
+                </li>
+                <li class="vocab-item">
+                    <span class="vocab-term">Barbarossa</span>
+                    <span class="vocab-def">From German, meaning "Red Beard." The codename for Hitler's 1941 invasion of the Soviet Union; also the name of a medieval Holy Roman Emperor.</span>
+                </li>
+                <li class="vocab-item">
+                    <span class="vocab-term">Inevitable</span>
+                    <span class="vocab-def">Certain to happen; impossible to avoid. The destruction of overreaching empires appears inevitable only in hindsight.</span>
+                </li>
+                <li class="vocab-item">
+                    <span class="vocab-term">Apocalyptic</span>
+                    <span class="vocab-def">Describing total, catastrophic destruction. The post-war setting of "By the Waters of Babylon" is deeply apocalyptic in nature.</span>
+                </li>
+                <li class="vocab-item">
+                    <span class="vocab-term">Ambition</span>
+                    <span class="vocab-def">A powerful desire to achieve something great; the driving force behind both great civilizations and their eventual collapse throughout history.</span>
+                </li>
+               
+               
+            </ul>
+            <div class="btn-row" style="margin-top:28px;">
+                <button class="btn" onclick="returnToChapters()">All Chapters</button>
+                <button class="btn" onclick="location.href='about.html'">About Us</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<audio id="score" loop preload="auto">
+    <source src="assets/score.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let y = 2026;
+const yearEl   = document.getElementById('year');
+const intro    = document.getElementById('intro');
+const startBtn = document.getElementById('startBtn');
+
+document.body.classList.add('cinematic');
+intro.classList.add('flicker');
+
+const count = setInterval(() => {
+    y -= Math.ceil((y - 1812) / 10);
+    yearEl.innerText = y;
+    if (y <= 1812) {
+        clearInterval(count);
+        intro.classList.remove('flicker');
+        document.body.classList.remove('cinematic');
+        yearEl.classList.add('flicker');
+        setTimeout(() => startBtn.classList.add('show'), 300);
+    }
+}, 55);
+
+startBtn.addEventListener('click', () => {
+    yearEl.classList.remove('flicker');
+    startBtn.classList.remove('show');
+    intro.style.transition = 'opacity 1.2s ease';
+    intro.style.opacity    = '0';
+    document.body.classList.remove('cinematic');
+    setTimeout(() => {
+        intro.style.display = 'none';
+        showChapterMenu();
+    }, 900);
+});
+
+/* =============================================
+   CHAPTER MENU
+============================================= */
+function showChapterMenu() {
+    const menu = document.getElementById('chapterSelect');
+    menu.style.display = 'flex';
+    setTimeout(() => menu.classList.add('visible'), 40);
+}
+
+function startChapter(num) {
+    const menu = document.getElementById('chapterSelect');
+    menu.classList.remove('visible');
+    setTimeout(() => {
+        menu.style.display = 'none';
+        showChapterLoader(num);
+    }, 600);
+}
+
+/* =============================================
+   CHAPTER LOADER
+============================================= */
+const chapters = [
+    { num: 'I',   title: 'Napoleon & Hitler',        firstSlide: 1  },
+    { num: 'II',  title: 'Other Nations',             firstSlide: 7  },
+    { num: 'III', title: 'By the Waters of Babylon', firstSlide: 13 },
+    { num: 'IV',  title: 'Vocabulary',                firstSlide: 17 },
+];
+
+function showChapterLoader(num) {
+    const ch = chapters[num - 1];
+    if (!ch) return;
+
+    const loader  = document.getElementById('chapterLoader');
+    const lbl     = document.getElementById('loaderLabel');
+    const line1   = document.getElementById('loaderLine1');
+    const numEl   = document.getElementById('loaderNum');
+    const line2   = document.getElementById('loaderLine2');
+    const titleEl = document.getElementById('loaderTitle');
+
+    // Reset instantly
+    [lbl, numEl, titleEl].forEach(el => {
+        el.style.transition = 'none';
+        el.style.opacity    = '0';
+    });
+    lbl.style.transform    = 'translateY(18px)';
+    numEl.style.transform  = 'scale(0.72) translateY(28px)';
+    titleEl.style.transform= 'translateY(15px)';
+    [line1, line2].forEach(l => {
+        l.style.transition = 'none';
+        l.style.width = '0';
+    });
+
+    numEl.textContent   = ch.num;
+    titleEl.textContent = ch.title;
+
+    loader.style.transition = 'none';
+    loader.style.opacity    = '1';
+    loader.style.display    = 'flex';
+
+    // Staggered animation sequence
+    setTimeout(() => {
+        lbl.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+        lbl.style.opacity    = '1';
+        lbl.style.transform  = 'translateY(0)';
+    }, 250);
+
+    setTimeout(() => {
+        line1.style.transition = 'width 0.7s ease';
+        line1.style.width      = '160px';
+    }, 650);
+
+    setTimeout(() => {
+        numEl.style.transition = 'opacity 0.95s cubic-bezier(0.2,0.8,0.2,1), transform 0.95s cubic-bezier(0.2,0.8,0.2,1)';
+        numEl.style.opacity    = '1';
+        numEl.style.transform  = 'scale(1) translateY(0)';
+    }, 950);
+
+    setTimeout(() => {
+        line2.style.transition = 'width 0.7s ease';
+        line2.style.width      = '160px';
+    }, 1500);
+
+    setTimeout(() => {
+        titleEl.style.transition = 'opacity 0.75s ease, transform 0.75s ease';
+        titleEl.style.opacity    = '1';
+        titleEl.style.transform  = 'translateY(0)';
+    }, 1800);
+
+    // Fade out and show first slide
+    setTimeout(() => {
+        loader.style.transition = 'opacity 0.85s ease';
+        loader.style.opacity    = '0';
+    }, 3300);
+
+    setTimeout(() => {
+        loader.style.display = 'none';
+        showSlide(ch.firstSlide);
+        document.getElementById('chaptersNav').classList.add('visible');
+    }, 4150);
+}
+
+/* =============================================
+   SLIDE NAVIGATION
+============================================= */
+function showSlide(n) {
+    const slide = document.getElementById('s' + n);
+    if (!slide) return;
+    slide.style.display = 'block';
+    setTimeout(() => slide.classList.add('active'), 40);
+}
+
+function next(curr, target) {
+    const current = document.getElementById('s' + curr);
+    const nextS   = document.getElementById('s' + target);
+    if (!current || !nextS) return;
+    current.classList.remove('active');
+    setTimeout(() => {
+        current.style.display = 'none';
+        nextS.style.display   = 'block';
+        setTimeout(() => nextS.classList.add('active'), 40);
+    }, 900);
+}
+
+function nextChapter(num) {
+    document.querySelectorAll('.slide.active').forEach(s => s.classList.remove('active'));
+    document.getElementById('chaptersNav').classList.remove('visible');
+    setTimeout(() => {
+        document.querySelectorAll('.slide').forEach(s => { s.style.display = 'none'; });
+        showChapterLoader(num);
+    }, 900);
+}
+
+function returnToChapters() {
+    document.querySelectorAll('.slide').forEach(s => {
+        s.classList.remove('active');
+        setTimeout(() => { s.style.display = 'none'; }, 900);
+    });
+    document.getElementById('chaptersNav').classList.remove('visible');
+    setTimeout(() => showChapterMenu(), 700);
+}
+
+/* =============================================
+   PARALLAX & AUDIO
+============================================= */
+function applyParallax(e) {
+    const px = (e.clientX / window.innerWidth  - 0.5) * 12;
+    const py = (e.clientY / window.innerHeight - 0.5) * 12;
+    document.querySelectorAll('.parallax').forEach(el => {
+        el.style.transform = `translate3d(${px}px,${py}px,0) scale(1.02)`;
+    });
+}
+window.addEventListener('mousemove', applyParallax);
+
+const bgVideo = document.getElementById('bgVideo');
+bgVideo.addEventListener('play', () => {
+    document.querySelectorAll('.bg-image').forEach(i => i.style.opacity = '0');
+});
+
+const audio = document.getElementById('score');
+try { audio.volume = 0.65; } catch(e) {}
+
+// Keyboard accessibility for chapter cards
+document.querySelectorAll('.cs-card').forEach(card => {
+    card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') card.click();
+    });
+});
+
+window.showSlide      = showSlide;
+window.next           = next;
+window.startChapter   = startChapter;
+window.nextChapter    = nextChapter;
+window.returnToChapters = returnToChapters;
+</script>
+
+</body>
+</html>
